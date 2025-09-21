@@ -4,6 +4,7 @@ namespace Yamous\RouteDebugger;
 
 use Illuminate\Support\ServiceProvider;
 use Yamous\RouteDebugger\Console\RouteDebugCommand;
+use Yamous\RouteDebugger\Console\RouteMatchCommand;
 
 class RouteDebuggerServiceProvider extends ServiceProvider
 {
@@ -17,6 +18,7 @@ class RouteDebuggerServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 RouteDebugCommand::class,
+                RouteMatchCommand::class,
             ]);
         }
     }

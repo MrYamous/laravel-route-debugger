@@ -7,62 +7,25 @@ use Illuminate\Support\Facades\Route;
 
 class RouteDebugCommand extends Command
 {
-    protected $signature = 'route:match {uri} {--method=} {--details}';
-    protected $description = 'Help debug routes by inspecting the route definition for a given URI.';
+    protected string $signature = 'route:debug {name}';
+    protected string $description = 'Display information about a route.';
 
-    public function handle()
+    public function handle(): void
     {
-        $uri = trim($this->argument('uri'), '/');
-        $method = $this->option('method') ? strtoupper($this->option('method')) : null;
+        $name = $this->argument('name');
 
         $routes = collect(Route::getRoutes());
+        $route = $routes->first(fn($r) => $r->getName() === $name);
 
-        $matchingRoutes = $routes->filter(fn($route) =>
-            preg_match($route->getCompiled()->getRegex(), $uri)
-        );
-
-        if ($matchingRoutes->isEmpty()) {
-            $this->error("None of the routes match the request /$uri");
+        if (!$route) {
+            $this->error("None of the routes match the name [$name]");
             return;
         }
 
-        $results = [];
-
-        foreach ($matchingRoutes as $route) {
-            if ($method && !in_array($method, $route->methods())) {
-                continue;
-            }
-
-            $result = [
-                'name' => $route->getName() ?? '[unnamed]',
-            ];
-
-            if ($this->option('details')) {
-                $result = array_merge($result, [
-                    'methods'     => implode('|', $route->methods()),
-                    'uri'         => $route->uri(),
-                    'controller'  => $route->getActionName(),
-                    'middlewares' => implode(', ', $route->gatherMiddleware()),
-                ]);
-            }
-
-            $results[] = $result;
-        }
-
-        if (empty($results)) {
-            $this->warn("Routes exist for /$uri but none allow [$method].");
-            return;
-        }
-
-        foreach ($results as $route) {
-            $this->info('Route "' . $route['name'] . '" matches');
-            if ($this->option('details')) {
-                $this->line(" Path       : " . $route['uri']);
-                $this->line(" Methods    : " . $route['methods']);
-                $this->line(" Controller : " . $route['controller']);
-                $this->line(" Middlewares: " . $route['middlewares']);
-                $this->newLine();
-            }
-        }
+        $this->info('Route "' . $name . '" details');
+        $this->line(" Path       : " . $route->uri());
+        $this->line(" Methods    : " . implode('|', $route->methods()));
+        $this->line(" Controller : " . $route->getActionName());
+        $this->line(" Middlewares: " . implode(', ', $route->gatherMiddleware()));
     }
 }
