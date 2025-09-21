@@ -1,0 +1,22 @@
+{
+    "name": "yamous/laravel-route-debugger",
+    "description": "Debug tool for Laravel routes",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Yamous\\RouteDebugger\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Yamous\\RouteDebugger\\RouteDebuggerServiceProvider"
+            ]
+        }
+    },
+    "require": {
+        "illuminate/support": "^12.30",
+        "illuminate/console": "^12.30"
+    }
+}
